@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Forecast App</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#00b4db,#0083b0);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    width:90%;
+    max-width:450px;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+    text-align:center;
+}
+
+h1{
+    margin-bottom:20px;
+    color:#333;
+}
+
+.search-box{
+    display:flex;
+    gap:10px;
+}
+
+input{
+    flex:1;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    outline:none;
+}
+
+button{
+    padding:12px 18px;
+    border:none;
+    border-radius:8px;
+    background:#0083b0;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#006b91;
+}
+
+.weather{
+    margin-top:25px;
+    display:none;
+}
+
+.weather img{
+    width:90px;
+}
+
+.temp{
+    font-size:40px;
+    font-weight:bold;
+    margin:10px 0;
+}
+
+.city{
+    font-size:28px;
+    color:#333;
+}
+
+.details{
+    margin-top:20px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.card{
+    text-align:center;
+}
+
+.error{
+    color:red;
+    margin-top:15px;
+    display:none;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Weather App</h1>
+
+    <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Enter City Name">
+        <button onclick="getWeather()">Search</button>
+    </div>
+
+    <p class="error" id="error">City not found!</p>
+
+    <div class="weather" id="weather">
+        <img id="icon" src="" alt="Weather Icon">
+
+        <div class="temp" id="temp"></div>
+        <div class="city" id="city"></div>
+
+        <div class="details">
+            <div class="card">
+                <h3 id="humidity"></h3>
+                <p>Humidity</p>
+            </div>
+
+            <div class="card">
+                <h3 id="wind"></h3>
+                <p>Wind</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const apiKey = "b6ca729bd3ee4706acb54022261606";
+
+async function getWeather() {
+
+    const city = document.getElementById("cityInput").value.trim();
+
+    if(city === ""){
+        alert("Please enter a city name");
+        return;
+    }
+
+    const url =
+    `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=yes`;
+
+    try {
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if(data.error){
+            document.getElementById("error").style.display="block";
+            document.getElementById("weather").style.display="none";
+            return;
+        }
+
+        document.getElementById("error").style.display="none";
+        document.getElementById("weather").style.display="block";
+
+        document.getElementById("city").innerText =
+        data.location.name + ", " + data.location.country;
+
+        document.getElementById("temp").innerText =
+        data.current.temp_c + "°C";
+
+        document.getElementById("humidity").innerText =
+        data.current.humidity + "%";
+
+        document.getElementById("wind").innerText =
+        data.current.wind_kph + " km/h";
+
+        document.getElementById("icon").src =
+        "https:" + data.current.condition.icon;
+
+    }
+    catch(error){
+        document.getElementById("error").style.display="block";
+        document.getElementById("error").innerText =
+        "Failed to fetch weather data!";
+    }
+}
+
+document.getElementById("cityInput")
+.addEventListener("keypress", function(e){
+    if(e.key === "Enter"){
+        getWeather();
+    }
+});
+</script>
+
+</body>
+</html>
